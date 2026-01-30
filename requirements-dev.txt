@@ -1,0 +1,24 @@
+# Development dependencies for voice_audio
+# Install with: pip install -r requirements-dev.txt
+
+# Include core dependencies
+-r requirements.txt
+
+# Testing
+pytest>=7.0.0
+pytest-cov>=4.0.0
+
+# Linting and formatting
+ruff>=0.1.0
+
+# Type checking
+mypy>=1.0.0
+
+# Optional: ML diarization (uncomment if needed)
+# pyannote.audio>=3.0.0
+# torch>=2.0.0
+
+# Optional: Webapp backend (uncomment if needed)
+# fastapi>=0.100.0
+# uvicorn[standard]>=0.23.0
+# python-multipart>=0.0.6

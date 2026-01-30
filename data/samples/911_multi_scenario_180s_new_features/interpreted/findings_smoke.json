@@ -1,0 +1,274 @@
+[
+  {
+    "key": "triage.urgency",
+    "severity": "warning",
+    "title": "Urgency / triage (routing recommendation; non-medical)",
+    "evidence": {
+      "urgency_score_0_100": 69,
+      "urgency_level": "high",
+      "reasons": [
+        "Siren detected (emergency response context).",
+        "High activity (voice_activity_ratio=0.735).",
+        "Very irregular cadence (speech_regularity_score=0.250).",
+        "High transient/onset rate (~3.98/sec) suggests repeated impacts/events."
+      ],
+      "recommended_actions": [
+        "Escalate to human review promptly.",
+        "Check for background masking (siren) and consider enhanced transcription/diarization."
+      ]
+    },
+    "interpretation": "A conservative routing recommendation inferred from acoustic cues (e.g., siren, high activity, irregularity, transients). This is not a diagnosis\u2014use it to prioritize human attention."
+  },
+  {
+    "key": "meta.capabilities_limits",
+    "severity": "info",
+    "title": "Capabilities & limits of feature-only interpretation",
+    "evidence": {},
+    "interpretation": "This system is **audio-only** and uses **non-ML DSP features** (no ASR/transcript). Therefore it can infer acoustic cues (stress, activity, siren, transients), but it **cannot reliably infer specific words**, exact emergency type (medical vs violence vs fire), or location names/landmarks. Many demographic attributes (gender/age/ethnicity/accent) and intent/deception are **not appropriate** to infer from these features."
+  },
+  {
+    "key": "diarization.summary",
+    "severity": "info",
+    "title": "Diarization not computed",
+    "evidence": {
+      "diarization_enabled": false,
+      "pyannote_diarization_enabled": false
+    },
+    "interpretation": "Enable diarization in extraction (--include-diarization or --include-pyannote-diarization)."
+  },
+  {
+    "key": "basic.audio_properties",
+    "severity": "info",
+    "title": "Basic audio properties",
+    "evidence": {
+      "sample_rate": 8000,
+      "duration_sec": 180.0,
+      "channels": 1,
+      "bit_rate": 128000
+    },
+    "interpretation": "Telephony-like audio (8kHz mono) suitable for call analytics and feature extraction."
+  },
+  {
+    "key": "background.siren",
+    "severity": "critical",
+    "title": "Siren detected (emergency vehicle audio present)",
+    "evidence": {
+      "background_sound_id": "SIREN",
+      "siren_detected": true
+    },
+    "interpretation": "A siren-like tonal modulation is present for a meaningful portion of the call."
+  },
+  {
+    "key": "environment.echo",
+    "severity": "info",
+    "title": "No strong echo detected",
+    "evidence": {
+      "echo_detected": false,
+      "echo_score": 0.07162562023847391
+    },
+    "interpretation": "Acoustics look relatively dry; reverb is not dominant in the signal."
+  },
+  {
+    "key": "environment.indoor",
+    "severity": "info",
+    "title": "Indoor environment not indicated",
+    "evidence": {
+      "indoor_detected": false
+    },
+    "interpretation": "No strong evidence of indoor echo; environment may be outdoors or open space."
+  },
+  {
+    "key": "quality.signal_health",
+    "severity": "info",
+    "title": "Signal health / recording quality",
+    "evidence": {
+      "clipping_ratio": 4.861111111111111e-06,
+      "dc_offset_mean": 0.0019024554640054703,
+      "abs_peak": 0.999969482421875,
+      "snr_db_est": 62.86968082201397,
+      "crest_factor": 11.518544560735656
+    },
+    "interpretation": "Low clipping and small DC offset; high crest factor implies sharp transients (impacts/CPR/footsteps/sudden noises)."
+  },
+  {
+    "key": "timing.activity",
+    "severity": "notice",
+    "title": "High overall activity / many voice-active frames",
+    "evidence": {
+      "voice_activity_ratio": 0.7349297183176843,
+      "speaking_duration": 132.28,
+      "listening_duration": 47.72,
+      "pause_count": 104.0,
+      "pause_duration_mean": 0.4587499797344208,
+      "pause_duration_max": 20.799999237060547,
+      "speech_segment_count": 103.0,
+      "speech_segment_duration_mean": 1.2842718362808228
+    },
+    "interpretation": "The audio is active for a large fraction of time (speech + events + noise). Many short segments and pauses suggest turn-taking, interruptions, and event bursts."
+  },
+  {
+    "key": "timing.rhythm",
+    "severity": "notice",
+    "title": "Rhythm / onsets indicate repeated transients and irregular conversational cadence",
+    "evidence": {
+      "onset_count": 717.0,
+      "onsets_per_sec_est": 3.9833333333333334,
+      "tempo_bpm_est": 68.96551724137932,
+      "speech_regularity_score": 0.2498810947927038
+    },
+    "interpretation": "High onset activity suggests repeated impacts/transients (e.g., CPR compressions, running footsteps, clacks). Low regularity suggests non-uniform spacing (overlaps, bursts, and mixed events)."
+  },
+  {
+    "key": "affect.stress_emotion",
+    "severity": "warning",
+    "title": "Vocal stress / emotion (acoustic proxy; not a classifier)",
+    "evidence": {
+      "stress_score_0_1": 0.725,
+      "stress_label": "high stress / urgency (acoustic proxy)",
+      "emotion_scores_0_1": {
+        "panic_stress": 0.725,
+        "anxiety_moderate": 0.58,
+        "calm_composed": 0.275,
+        "confusion_disorientation": 0.417,
+        "anger_aggression": 0.353,
+        "fear": 0.607,
+        "sadness_crying": 0.6
+      },
+      "reasons": [
+        "Fast speaking-rate estimate (\u2248187.4 WPM).",
+        "Very low rhythm regularity (\u22480.250).",
+        "High pitch variability (CV\u22480.50), often seen with stress/multi-speaker mixtures.",
+        "Low harmonicity/noisy voicing proxy (HNR\u22482.22 dB).",
+        "High energy volatility (\u22481.24), consistent with bursts/impacts/raised voice."
+      ]
+    },
+    "interpretation": "Heuristic stress/emotion estimate derived from speaking rate, rhythm regularity, pitch variability, and voice-quality proxies. Use it as a weak signal for prioritization and UI hints, not as ground truth."
+  },
+  {
+    "key": "semantics.keywords_requires_asr",
+    "severity": "info",
+    "title": "Medical/violence/fire/location keywords: not inferable from these features alone",
+    "evidence": {
+      "medical_keywords": [
+        "chest pain",
+        "not breathing",
+        "unconscious",
+        "seizure",
+        "blood",
+        "injury"
+      ],
+      "violence_keywords": [
+        "gun",
+        "weapon",
+        "shots fired",
+        "stabbing",
+        "domestic",
+        "violence",
+        "assault"
+      ],
+      "fire_keywords": [
+        "smoke",
+        "fire",
+        "flames",
+        "burning"
+      ],
+      "location_keywords": [
+        "trapped",
+        "can't get out",
+        "inside",
+        "street names",
+        "landmarks"
+      ],
+      "severity_keywords": [
+        "help",
+        "emergency",
+        "hurry",
+        "please"
+      ]
+    },
+    "interpretation": "These are **linguistic/semantic** detections. The current pipeline extracts **acoustic DSP features only**, so it cannot claim those phrases were spoken. To detect these reliably you need **ASR + keyword/intent models** (and optionally diarization to attribute who said what)."
+  },
+  {
+    "key": "background.transient_events",
+    "severity": "notice",
+    "title": "Impulsive/transient events likely present (cannot name them)",
+    "evidence": {
+      "transient_event_likelihood_0_1": 0.638,
+      "crest_factor": 11.518544560735656,
+      "onsets_per_sec_est": 3.9833333333333334,
+      "zero_crossing_rate_mean": 0.15422631800174713
+    },
+    "interpretation": "The feature profile strongly suggests **many impulsive events** (impacts/steps/clacks). Audio-only DSP cannot reliably label these as 'gunshots' vs 'glass break' vs 'footsteps' without a dedicated event model."
+  },
+  {
+    "key": "quality.intelligibility_risk",
+    "severity": "warning",
+    "title": "Intelligibility / masking risk (siren + overlapping events)",
+    "evidence": {
+      "masking_risk_0_1": 0.726,
+      "background_sound_id": "SIREN",
+      "siren_detected": true,
+      "speech_regularity_score": 0.2498810947927038,
+      "spectral_centroid_hz_mean": 955.9859008789062,
+      "spectral_flux_mean": 5.0998687744140625,
+      "speech_rate_wpm_est": 187.38095238095238
+    },
+    "interpretation": "Siren-like tonal energy plus irregular/overlapping activity can mask speech and reduce ASR/diarization quality. Consider noise-robust transcription and speaker separation if you need accurate content."
+  },
+  {
+    "key": "scene.multi_speaker_likelihood",
+    "severity": "notice",
+    "title": "Likely multiple speakers / overlapping sources (heuristic)",
+    "evidence": {
+      "multi_speaker_likelihood_0_1": 1.0,
+      "pitch_hz_min": 52.980133056640625,
+      "pitch_hz_max": 400.0,
+      "pitch_hz_mean": 228.15516662597656,
+      "pitch_hz_std": 114.99568176269531,
+      "speech_segment_count": 103.0,
+      "duration_sec": 180.0
+    },
+    "interpretation": "Wide pitch range + high pitch variability + frequent short segments often indicates multiple speakers (dispatcher + caller + bystander) and/or overlapping foreground/background periodic sounds (e.g., siren)."
+  },
+  {
+    "key": "spectral.summary",
+    "severity": "info",
+    "title": "Spectral profile (tone/noise mix, low-frequency dominance, transients)",
+    "evidence": {
+      "spectral_centroid_hz_mean": 955.9859008789062,
+      "spectral_rolloff_hz_mean": 778.1491088867188,
+      "spectral_flatness_mean": 0.03556341305375099,
+      "spectral_entropy_mean": 2.8150980472564697,
+      "spectral_flux_mean": 5.0998687744140625
+    },
+    "interpretation": "Low rolloff and moderate centroid indicate substantial low-frequency energy (rumble) plus speech band content. Low average flatness suggests tonal components (siren/voiced speech) dominate overall, while entropy/flux indicate periods of noisier and more rapidly changing audio."
+  },
+  {
+    "key": "pitch.summary",
+    "severity": "info",
+    "title": "Pitch/voicing summary (heuristic; affected by siren + mixtures)",
+    "evidence": {
+      "pitch_hz_mean": 228.15516662597656,
+      "pitch_hz_std": 114.99568176269531,
+      "pitch_hz_min": 52.980133056640625,
+      "pitch_hz_max": 400.0,
+      "pitch_cv": 0.5040240090254546,
+      "vibrato_frequency_hz": 3.9944444444444445,
+      "vibrato_depth_hz": 5.689317491319445,
+      "pitch_tracker_fmax_hit_ratio_est": 0.09388888888888888
+    },
+    "interpretation": "Pitch estimates show very wide variability and frequent hits at the tracker ceiling (400 Hz). In mixed audio (speech + siren + noise), this often reflects tracker saturation rather than a single speaker\u2019s pitch. The vibrato rate aligns with low-frequency modulation that can also come from siren amplitude modulation."
+  },
+  {
+    "key": "voice_quality.summary",
+    "severity": "notice",
+    "title": "Voice-quality-like metrics indicate aperiodic/noisy segments (heuristic)",
+    "evidence": {
+      "jitter_local": 0.1156157242263314,
+      "shimmer_local": 0.09897202222866933,
+      "hnr_db_mean": 2.2221992015838623,
+      "nhr": 0.5994874280122529
+    },
+    "interpretation": "These values suggest a lot of aperiodic content (noise, siren, transients) mixed with speech. In this repo they are computed from frame-level proxies, not true cycle-level Praat jitter/shimmer; treat as 'noisiness/instability indicators' rather than clinical voice pathology measures."
+  }
+]

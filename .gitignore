@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+
+# Virtualenv
+.venv/
+venv/
+
+# Webapp artifacts
+webapp/backend_store/**
+webapp/frontend/node_modules/
+webapp/frontend/dist/
+webapp/frontend/tsconfig.tsbuildinfo
+
+# Local runtime (start/stop scripts)
+.run/
+logs/
+
+# Editor/OS
+.idea/
+.vscode/
+
+
