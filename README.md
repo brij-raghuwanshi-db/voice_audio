@@ -83,6 +83,8 @@ pip install -e ".[all]"
 
 The project includes a web UI for interactive audio analysis.
 
+![voice_audio Web UI](docs/images/webapp-ui.png)
+
 ```bash
 # Install webapp dependencies
 pip install -e ".[webapp]"
